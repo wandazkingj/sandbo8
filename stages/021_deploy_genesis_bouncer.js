@@ -4,17 +4,17 @@ const {
     tx,
     deployIfDifferent,
     getDeployedContract,
-    fetchIfDifferent,
+    call,
 } = require('rocketh-web3')(rocketh, Web3);
-
-const chainId = rocketh.chainId;
-
-const gas = 6721975; // 7500000
+const {guard} = require('../lib');
 
 module.exports = async ({namedAccounts, initialRun}) => {
-    if (chainId == 1 || chainId == 4) { // || chainId == 18) { // TODO remove
-        return;
+    function log(...args) {
+        if (initialRun) {
+            console.log(...args);
+        }
     }
+
     const {
         deployer,
         genesisBouncerAdmin,
@@ -22,34 +22,23 @@ module.exports = async ({namedAccounts, initialRun}) => {
     } = namedAccounts;
 
     const asset = getDeployedContract('Asset');
+    if (!asset) {
+        throw new Error('no Asset contract deployed');
+    }
 
-    const bouncerDifferent = await fetchIfDifferent(['data'],
+    const deployResult = await deployIfDifferent(['data'],
         'GenesisBouncer',
-        {from: deployer, gas},
+        {from: deployer, gas: 1000000},
         'GenesisBouncer',
         asset.options.address,
         genesisBouncerAdmin,
         genesisMinter
     );
 
-    if (bouncerDifferent) {
-        await deployIfDifferent(['data'],
-            'GenesisBouncer',
-            {from: deployer, gas},
-            'GenesisBouncer',
-            asset.options.address,
-            genesisBouncerAdmin,
-            genesisMinter
-        );
-
-        // TODO outside with if checks to make idempotent
-        const bouncerContract = getDeployedContract('GenesisBouncer');
-        // TODO remove old bouncer from list ?
-        await tx({from: deployer, gas}, asset, 'setBouncer', bouncerContract.options.address, true);
+    if (deployResult.newlyDeployed) {
+        log(' - GenesisBouncer deployed at : ' + deployResult.contract.options.address + ' for gas : ' + deployResult.receipt.gasUsed);
     } else {
-        const bouncerContract = getDeployedContract('GenesisBouncer');
-        if (initialRun) {
-            console.log('reusing Bouncer at ' + bouncerContract.options.address);
-        }
+        log('reusing GenesisBouncer at ' + deployResult.contract.options.address);
     }
 };
+module.exports.skip = guard(['1', '4'], 'GenesisBouncer');
