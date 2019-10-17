@@ -10,10 +10,11 @@ program
     .option('-d, --dev', 'dev')
     .description('publish to ipfs')
     .action(async (folderPath, cmdObj) => {
+        const dev = cmdObj.dev;
         let tokenFileS;
         let jsonResponse;
         try {
-            tokenFileS = fs.readFileSync('.temporal_token').toString();
+            tokenFileS = fs.readFileSync('.' + (dev ? 'dev_' : '') + 'temporal_token').toString();
         } catch (e) {
 
         }
@@ -25,7 +26,7 @@ program
             console.log('renewing token...');
             let response;
             try {
-                response = await fetch('https://api.temporal.cloud/v2/auth/login', {
+                response = await fetch(dev ? 'https://dev.api.temporal.cloud/v2/auth/login' : 'https://api.temporal.cloud/v2/auth/login', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'text/plain'
