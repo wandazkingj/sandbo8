@@ -1,9 +1,10 @@
 /* eslint-disable camelcase */
 
+const tap = require('tap');
+const assert = require('assert');
 const Web3 = require('web3');
 
 const MerkleTree = require('./merkleTree');
-const landsJson = require('./landsToSale.json');
 
 function calculateLandHash(land) {
     return Web3.utils.soliditySha3({
@@ -17,10 +18,7 @@ function calculateLandHash(land) {
         value: land.size,
     }, {
         type: 'uint256',
-        value: Web3.utils.toBN(land.sandPrice),
-    }, {
-        type: 'uint256',
-        value: Web3.utils.toBN(land.ethPrice),
+        value: Web3.utils.toBN(land.price),
     });
 }
 
@@ -34,10 +32,52 @@ function createDataArray(lands) {
     return data;
 }
 
-const landsMerkleTree = new MerkleTree(createDataArray(landsJson));
+function createDummyLands(amount) {
+    function getRandomBetween(min, max) {
+        return Math.floor(Math.random() * (max - min)) + min;
+    }
 
-const depth = landsMerkleTree.getDepth();
-console.log('Depth:', depth);
+    const lands = [];
+    const sizes = [
+        1,
+        3,
+        6,
+        12,
+        24,
+    ];
 
-const root = landsMerkleTree.getRoot();
-console.log('Root:', root);
+    for (let i = 0; i < amount; i += 1) {
+        const land = {
+            x: getRandomBetween(0, 408),
+            y: getRandomBetween(0, 408),
+            size: sizes[getRandomBetween(0, sizes.length)],
+            price: getRandomBetween(0, 10000).toString(),
+        };
+
+        lands.push(land);
+    }
+
+    return lands;
+}
+
+function runMerkleTreeTest() {
+    tap.test('Testing the Merkle tree', (t) => {
+        t.test('Should validate the data', () => {
+            const lands = createDummyLands(5);
+            const data = createDataArray(lands);
+            const tree = new MerkleTree(data);
+
+            for (let i = 0; i < data.length; i += 1) {
+                const d = data[i];
+                const proof = tree.getProof(d);
+                const isValid = tree.isDataValid(d, proof);
+
+                assert.equal(isValid, true, 'Data should be valid');
+            }
+        });
+    });
+}
+
+module.exports = {
+    runMerkleTreeTest,
+};
