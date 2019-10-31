@@ -1,5 +1,5 @@
 const rocketh = require('rocketh');
-const {getDeployedContract, } = require('../../lib');
+const {getDeployedContract} = require('../../lib');
 const {mintAndReturnTokenId, mintMultipleAndReturnTokenIds} = require('../asset-utils');
 
 const {runERC721tests} = require('../erc721_tests');
@@ -8,8 +8,6 @@ const {runERC1155tests} = require('../erc1155_tests');
 const {runAssetTests} = require('./asset_tests');
 const {runFixedIDAssetTests} = require('./fixed_id_tests');
 const {runERC721ExtractionTests} = require('./erc721_extraction');
-const {runSignedAuctionsTests} = require('./signed_auctions');
-
 
 async function deployContracts() {
     await rocketh.runStages();
@@ -19,25 +17,16 @@ async function deployContracts() {
         GenesisBouncer: getDeployedContract('GenesisBouncer'),
         Sand: getDeployedContract('Sand'),
         AssetSignedAuction: getDeployedContract('AssetSignedAuction'),
-    }    
+    };
     return deployedContracts;
 }
 
 const ipfsHashString = '0x78b9f42c22c3c8b260b781578da3151e8200c741c6b7437bafaff5a9df9b403e';
-const ipfsUrl = 'ipfs://bafybeidyxh2cyiwdzczgbn4bk6g2gfi6qiamoqogw5bxxl5p6wu57g2ahy';
 
 let counter = 0;
-function mint(contract, creator) {
-    counter++;
-    return mintAndReturnTokenId(contract, ipfsHashString, 1, creator, counter);
-}
 function mintDual(contract, creator, amount, ipfsS) {
     counter++;
     return mintAndReturnTokenId(contract, ipfsS || ipfsHashString, amount, creator, counter);
-}
-function mintWithSpecificIPFSHash(contract, ipfsHashString, amount, creator) {
-    counter++;
-    return mintAndReturnTokenId(contract, ipfsHashString, amount, creator, counter);
 }
 
 function AssetContract() {
@@ -89,4 +78,3 @@ runAssetTests('Asset', deployContracts, 101);
 runFixedIDAssetTests('Asset', deployContracts);
 runERC1155tests('Asset', new AssetContract());
 runERC721ExtractionTests('Asset', deployContracts);
-runSignedAuctionsTests('Asset', deployContracts);
