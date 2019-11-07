@@ -56,7 +56,6 @@ contract Land is LandBaseToken {
      * @return The URI of the token
      */
     function tokenURI(uint256 id) public view returns (string memory) {
-        require(id & LAYER == 0, "Invalid token id");
         require(_ownerOf(id) != address(0), "Id does not exist");
         return
             string(
