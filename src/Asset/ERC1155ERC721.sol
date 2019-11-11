@@ -393,13 +393,14 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
         address to,
         uint256 id,
         uint256 value
-    ) internal {
+    ) internal returns (bool metaTx) {
         require(to != address(0), "destination is zero address");
         require(from != address(0), "from is zero address");
+        metaTx = _metaTransactionContracts[msg.sender];
         bool authorized = from == msg.sender ||
+            metaTx ||
             _superOperators[msg.sender] ||
-            _operatorsForAll[from][msg.sender] ||
-            _metaTransactionContracts[msg.sender]; // solium-disable-line max-len
+            _operatorsForAll[from][msg.sender];
 
         if (id & IS_NFT > 0) {
             require(
@@ -429,7 +430,7 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
         }
 
         emit TransferSingle(
-            _metaTransactionContracts[msg.sender] ? from : msg.sender,
+            metaTx ? from : msg.sender,
             from,
             to,
             id,
@@ -453,10 +454,10 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
         if (id & IS_NFT > 0) {
             require(_ownerOf(id) == from, "not owner");
         }
-        _transferFrom(from, to, id, value);
+        bool metaTx = _transferFrom(from, to, id, value);
         require(
             _checkERC1155AndCallSafeTransfer(
-                _metaTransactionContracts[msg.sender] ? from : msg.sender,
+                metaTx ? from : msg.sender,
                 from,
                 to,
                 id,
@@ -489,10 +490,11 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
         );
         require(to != address(0), "destination is zero address");
         require(from != address(0), "from is zero address");
+        bool metaTx = _metaTransactionContracts[msg.sender];
         bool authorized = from == msg.sender ||
+            metaTx ||
             _superOperators[msg.sender] ||
-            _operatorsForAll[from][msg.sender] ||
-            _metaTransactionContracts[msg.sender]; // solium-disable-line max-len
+            _operatorsForAll[from][msg.sender]; // solium-disable-line max-len
 
         if (from == to) {
             _batchTransferToSelf(from, ids, values, authorized);
@@ -500,7 +502,7 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
             _batchTransferFrom(from, to, ids, values, authorized);
         }
         emit TransferBatch(
-            _metaTransactionContracts[msg.sender] ? from : msg.sender,
+            metaTx ? from : msg.sender,
             from,
             to,
             ids,
@@ -508,7 +510,7 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
         );
         require(
             _checkERC1155AndCallSafeBatchTransfer(
-                _metaTransactionContracts[msg.sender] ? from : msg.sender,
+                metaTx ? from : msg.sender,
                 from,
                 to,
                 ids,
@@ -528,15 +530,13 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
     ) internal {
         uint256 numItems = ids.length;
 
-        uint256 bin;
-        uint256 index;
         uint256 numTokensTransferedPerType;
         uint256 lastBin;
         for (uint256 i = 0; i < numItems; i++) {
             bool isNFT = ids[i] & IS_NFT > 0;
             require(authorized || (isNFT && _erc721operators[ids[i]] == msg.sender), "Operator not approved");
             if(values[i] > 0) {
-                (bin, index) = ids[i].getTokenBinIndex();
+                (uint256 bin, uint256 index) = ids[i].getTokenBinIndex();
                 if (lastBin == 0) {
                     lastBin = bin;
                     numTokensTransferedPerType = ObjectLib32.updateTokenBalance(
@@ -569,9 +569,13 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
                 }
             }
         }
+        lastBin = 0;
         for (uint256 i = 0; i < numItems; i++) {
             (uint256 binToErase, ) = ids[i].getTokenBinIndex();
-            _selfPackedTokenBalance[from][binToErase] = 0;
+            if (binToErase != lastBin) {
+                _selfPackedTokenBalance[from][binToErase] = 0;
+                lastBin = binToErase;
+            }
         }
     }
 
@@ -879,10 +883,10 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
     /// @param id the NFT to transfer.
     function transferFrom(address from, address to, uint256 id) external {
         require(_ownerOf(id) == from, "not owner");
-        _transferFrom(from, to, id, 1);
+        bool metaTx = _transferFrom(from, to, id, 1);
         require(
             _checkERC1155AndCallSafeTransfer(
-                _metaTransactionContracts[msg.sender] ? from : msg.sender,
+                metaTx ? from : msg.sender,
                 from,
                 to,
                 id,
@@ -917,10 +921,10 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
         bytes memory data
     ) public {
         require(_ownerOf(id) == from, "not owner");
-        _transferFrom(from, to, id, 1);
+        bool metaTx = _transferFrom(from, to, id, 1);
         require(
             _checkERC1155AndCallSafeTransfer(
-                _metaTransactionContracts[msg.sender] ? from : msg.sender,
+                metaTx ? from : msg.sender,
                 from,
                 to,
                 id,
@@ -1322,17 +1326,15 @@ contract ERC1155ERC721 is SuperOperators, ERC1155, ERC721 {
         external
         returns (uint256 newId)
     {
+        bool metaTx = _metaTransactionContracts[msg.sender];
         require(
             msg.sender == sender ||
-                _metaTransactionContracts[msg.sender] ||
+                metaTx ||
                 _superOperators[msg.sender] ||
                 _operatorsForAll[sender][msg.sender],
             "require meta approval"
         );
-        address operator = _metaTransactionContracts[msg.sender]
-            ? sender
-            : msg.sender;
-        return _extractERC721From(operator, sender, id, to);
+        return _extractERC721From(metaTx ? sender : msg.sender, sender, id, to);
     }
 
     function _extractERC721From(address operator, address sender, uint256 id, address to)
