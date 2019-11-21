@@ -27,5 +27,3 @@ ContractStore.prototype.resetContracts = async function () {
 };
 
 runLandSaleTests('LandPreSale_1', new ContractStore());
-runLandSaleEthTests('LandPreSale_1', new ContractStore());
-runLandSaleDaiTests('LandPreSale_1', new ContractStore());
