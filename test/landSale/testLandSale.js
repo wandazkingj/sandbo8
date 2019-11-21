@@ -6,6 +6,14 @@ const {
     runLandSaleTests
 } = require('./landSale_tests');
 
+const {
+    runLandSaleEthTests,
+} = require('./landSale_eth_tests');
+
+const {
+    runLandSaleDaiTests,
+} = require('./landSale_dai_tests');
+
 function ContractStore() {
 }
 ContractStore.prototype.resetContracts = async function () {
@@ -14,6 +22,7 @@ ContractStore.prototype.resetContracts = async function () {
         LandSale: getDeployedContract('LandPreSale_1'),
         Sand: getDeployedContract('Sand'),
         Land: getDeployedContract('Land'),
+        FakeDAI: getDeployedContract('DAI'),
     };
 };
 
