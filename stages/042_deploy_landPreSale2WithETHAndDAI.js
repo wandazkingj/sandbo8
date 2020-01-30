@@ -67,7 +67,7 @@ module.exports = async ({chainId, namedAccounts, initialRun, deployIfDifferent, 
         deployer,
         landSaleBeneficiary,
         merkleRootHash,
-        15838804800, // This is March 11th 2020 at midnight
+        1581422400, // 1581422400 converts to Tuesday February 11, 2020 09:00:00 (am) in time zone America/Argentina/Buenos Aires (-03)
         daiMedianizer.options.address,
         dai.options.address
     );
