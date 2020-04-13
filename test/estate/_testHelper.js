@@ -1,8 +1,5 @@
 const assert = require('assert');
-const {
-    zeroAddress,
-    emptyBytes,
-} = require('../utils');
+const {emptyBytes} = require('testUtils');
 function EstateTestHelper(contracts) {
     this.contracts = contracts;
 }
