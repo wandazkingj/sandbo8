@@ -2,46 +2,10 @@ pragma solidity 0.6.5;
 pragma experimental ABIEncoderV2;
 
 import "../BaseWithStorage/MintableERC1155Token.sol";
+import "./CatalystDataBase.sol";
 
 
-contract ERC1155Catalyst is MintableERC1155Token {
-    function getValue(
-        uint256 catalystId,
-        uint32 gemId,
-        uint96 seed,
-        bytes32 blockHash,
-        uint256 slotIndex
-    ) external view returns (uint32) {
-        uint16 minValue = _data[catalystId].minValue;
-        uint16 maxValue = _data[catalystId].maxValue;
-        uint16 range = maxValue - minValue;
-        return minValue + uint16(uint256(keccak256(abi.encodePacked(gemId, seed, blockHash, slotIndex))) % range);
-    }
-
-    // override is not supported by prettier-plugin-solidity : https://github.com/prettier-solidity/prettier-plugin-solidity/issues/221
-    // prettier-ignore
-    function getMintData(uint256 catalystId) external view returns (uint8 rarity, uint16 maxGems, uint16 minQuantity, uint16 maxQuantity, uint256 sandFee) {
-        rarity = _data[catalystId].rarity;
-        maxGems = _data[catalystId].maxGems;
-        minQuantity = _data[catalystId].minQuantity;
-        maxQuantity = _data[catalystId].maxQuantity;
-        sandFee = _data[catalystId].sandFee;
-    }
-
-    // TODO metadata + EIP-165
-
-    // //////////////////////////// ADMIN ///////////////////////////////////////////
-
-    struct CatalystData {
-        uint168 sandFee;
-        uint16 minQuantity;
-        uint16 maxQuantity;
-        uint16 minValue;
-        uint16 maxValue;
-        uint8 rarity;
-        uint16 maxGems;
-    }
-
+contract ERC1155Catalyst is CatalystDataBase, MintableERC1155Token {
     function addCatalysts(string[] memory names, CatalystData[] memory data) public {
         require(msg.sender == _admin, "only admin");
         require(names.length == data.length, "inconsistent length");
@@ -51,6 +15,7 @@ contract ERC1155Catalyst is MintableERC1155Token {
             _data[count + i] = data[i];
         }
         _count = count + data.length;
+        // TODO event ?
     }
 
     function addCatalyst(string memory name, CatalystData memory data) public {
@@ -65,7 +30,6 @@ contract ERC1155Catalyst is MintableERC1155Token {
 
     // /////////////////////
     uint256 _count;
-    mapping(uint256 => CatalystData) _data;
     mapping(uint256 => string) _names;
 
     // ////////////////////////
