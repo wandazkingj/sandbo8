@@ -66,7 +66,7 @@ module.exports = async ({getChainId, getNamedAccounts, deployments, network}) =>
     dai.address,
     backendReferralWallet,
     2000,
-    estateContract.address
+    "0x0000000000000000000000000000000000000000" // estateContract.address
   );
   if (deployResult.newlyDeployed) {
     log(" - LandPreSale_4 deployed at : " + deployResult.address + " for gas : " + deployResult.receipt.gasUsed);
