@@ -12,21 +12,14 @@ const zeroAddress = ethers.constants.AddressZero;
 const TEST_AMOUNT = BigNumber.from(10).mul("1000000000000000000");
 
 describe("Permit", function () {
-  let setUp;
-  let wallet;
-  let nonce;
-  let deadline;
-
-  beforeEach(async function () {
-    setUp = await setupPermit();
-    wallet = ethers.Wallet.createRandom();
-    nonce = BigNumber.from(0);
-    deadline = BigNumber.from(2582718400);
-  });
-
   // Note: on test network, others[1] is sandAdmin, others[2] is sandBeneficiary
 
   it("ERC20 Approval event is emitted when msg.sender == owner", async function () {
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(2582718400);
+
     const {permitContract, sandContract, others} = setUp;
 
     const approve = {
@@ -54,6 +47,11 @@ describe("Permit", function () {
   });
 
   it("Nonce is incremented for each Approval", async function () {
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(2582718400);
+
     const {permitContract, others} = setUp;
 
     const approve = {
@@ -80,9 +78,12 @@ describe("Permit", function () {
   });
 
   it("Permit function reverts if deadline has passed", async function () {
-    const {permitContract, others} = setUp;
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(1382718400);
 
-    deadline = BigNumber.from(1382718400);
+    const {permitContract, others} = setUp;
 
     const approve = {
       owner: wallet.address,
@@ -102,6 +103,11 @@ describe("Permit", function () {
   });
 
   it("Permit function reverts if owner is zeroAddress", async function () {
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(2582718400);
+
     const {permitContract, others} = setUp;
 
     const approve = {
@@ -123,6 +129,11 @@ describe("Permit", function () {
   });
 
   it("Permit function reverts if owner != msg.sender", async function () {
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(2582718400);
+
     const {permitContract, others} = setUp;
 
     const approve = {
@@ -144,6 +155,11 @@ describe("Permit", function () {
   });
 
   it("Permit function reverts if spender is not the approved spender", async function () {
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(2582718400);
+
     const {permitContract, others} = setUp;
 
     const approve = {
@@ -165,6 +181,11 @@ describe("Permit", function () {
   });
 
   it("Domain separator is public", async function () {
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(2582718400);
+
     const {permitContract, others} = setUp;
     const domainSeparator = await permitContract.DOMAIN_SEPARATOR();
 
@@ -184,6 +205,11 @@ describe("Permit", function () {
   });
 
   it("Non-approved operators cannot transfer ERC20 until approved", async function () {
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(2582718400);
+
     const {permitContract, sandContract, sandAdmin, sandBeneficiary, others} = setUp;
     const receiverOriginalBalance = await sandContract.balanceOf(others[4]);
     expect(receiverOriginalBalance).to.equal(0);
@@ -203,6 +229,7 @@ describe("Permit", function () {
     const sig = splitSignature(flatSig);
 
     // Give wallet some SAND
+
     const sandContractAsAdmin = await sandContract.connect(sandContract.provider.getSigner(sandAdmin));
     await sandContractAsAdmin.transferFrom(sandBeneficiary, wallet.address, TEST_AMOUNT);
 
@@ -222,6 +249,11 @@ describe("Permit", function () {
   });
 
   it("Approved operators cannot transfer more ERC20 than their allowance", async function () {
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(2582718400);
+
     const {permitContract, sandContract, sandAdmin, sandBeneficiary, others} = setUp;
 
     const approve = {
@@ -250,6 +282,11 @@ describe("Permit", function () {
   });
 
   it("Approved operators cannot transfer more ERC20 than there is", async function () {
+    const setUp = await setupPermit();
+    const wallet = ethers.Wallet.createRandom();
+    const nonce = BigNumber.from(0);
+    const deadline = BigNumber.from(2582718400);
+
     const {permitContract, sandContract, sandAdmin, sandBeneficiary, others} = setUp;
 
     const approve = {
