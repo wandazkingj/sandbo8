@@ -7,9 +7,15 @@ const func: DeployFunction = async function (
 ): Promise<void> {
   const {deployments, getNamedAccounts, getChainId, upgrades, ethers} = hre;
   const {deployer} = await getNamedAccounts();
-  const {log} = deployments;
 
-  const chainId = await getChainId();
+  const Asset = await deployments.get('Asset');
+  const TestAsset = await ethers.getContractFactory('TestAsset', deployer);
+  const upgraded = await upgrades.upgradeProxy(Asset.address, TestAsset);
+
+  await upgraded.deployed();
+
+  const hello = await upgraded.callStatic.test();
+  console.log({hello});
 };
 
 export default func;
