@@ -49,24 +49,29 @@ const landSalePrefix = args[0];
     console.log(landSaleName, JSON.stringify(assetIdsCount, null, '  '));
 
     const presale = await deployments.get(landSaleName);
-    const owner = '0x7A9fe22691c811ea339D9B73150e6911a5343DcA';
+    const owner =
+      networkName === 'mainnet'
+        ? '0x7A9fe22691c811ea339D9B73150e6911a5343DcA'
+        : '0x5BC3D5A39a50BE2348b9C529f81aE79f00945897';
     const ids = [];
     const values = [];
     for (const assetId of Object.keys(assetIdsCount)) {
       ids.push(assetId);
       values.push(assetIdsCount[assetId]);
     }
-    await catchUnknownSigner(
-      execute(
-        'Asset',
-        {from: owner, log: true},
-        'safeBatchTransferFrom',
-        owner,
-        presale.address,
-        ids,
-        values,
-        '0x'
-      )
-    );
+    if (ids.length > 0) {
+      await catchUnknownSigner(
+        execute(
+          'Asset',
+          {from: owner, log: true},
+          'safeBatchTransferFrom',
+          owner,
+          presale.address,
+          ids,
+          values,
+          '0x'
+        )
+      );
+    }
   }
 })();
