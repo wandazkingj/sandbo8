@@ -1,5 +1,5 @@
 import {DeployFunction} from 'hardhat-deploy/types';
-import {gameMintingFee, gameUpdateFee} from '../data/gameMinterFees';
+import {gameMintingFee, gameUpdateFee} from '../../data/gameMinterFees';
 
 const func: DeployFunction = async function (hre) {
   const {deployments, getNamedAccounts} = hre;
@@ -19,9 +19,11 @@ const func: DeployFunction = async function (hre) {
       gameTokenFeeBeneficiary,
       sandContract.address,
     ],
+    skipIfAlreadyDeployed: true,
   });
 };
 
 export default func;
 func.tags = ['GameMinter', 'GameMinter_deploy'];
 func.dependencies = ['GameToken_deploy', 'Sand_deploy'];
+func.skip = async (hre) => hre.network.name !== 'hardhat'; // TODO enable
