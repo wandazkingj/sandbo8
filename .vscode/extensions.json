@@ -1,8 +1,8 @@
 {
-  "recommendations": [
-    "esbenp.prettier-vscode",
+"recommendations": [
     "dbaeumer.vscode-eslint",
     "editorconfig.editorconfig",
+    "esbenp.prettier-vscode",
     "hbenl.vscode-mocha-test-adapter",
     "juanblanco.solidity"
   ],
