@@ -1,6 +1,5 @@
 pragma solidity 0.6.5;
 
-
 /// @dev see https://eips.ethereum.org/EIPS/eip-20
 interface ERC20 {
     /// @notice emitted when tokens are transfered from one address to another.
