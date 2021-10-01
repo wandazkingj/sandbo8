@@ -1,15 +1,18 @@
 import {Event} from '@ethersproject/contracts';
 import {
-  ethers,
   deployments,
-  getUnnamedAccounts,
+  ethers,
   getNamedAccounts,
+  getUnnamedAccounts,
 } from 'hardhat';
 
-import {waitFor, setupUsers} from '../../utils';
+import {setupUsers, waitFor} from '../../utils';
+import {assetFixtures} from '../../common/fixtures/asset';
 // import asset_regenerate_and_distribute from '../../setup/asset_regenerate_and_distribute';
 
-export const setupAsset = deployments.createFixture(async function () {
+export const setupMainnetAsset = deployments.createFixture(assetFixtures);
+
+export const setupPolygonAsset = deployments.createFixture(async function () {
   // await asset_regenerate_and_distribute(hre);
   const unnamedAccounts = await getUnnamedAccounts();
   const otherAccounts = [...unnamedAccounts];
