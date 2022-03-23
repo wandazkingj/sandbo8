@@ -1,7 +1,12 @@
 //SPDX-License-Identifier: MIT
 pragma solidity 0.8.2;
 
-interface IAssetERC721Token {
+import "@openzeppelin/contracts-upgradeable/token/ERC721/IERC721Upgradeable.sol";
+
+// TODO: update: burn etc
+// TODO: interface Base Token
+
+interface IAssetERC721Token is IERC721Upgradeable {
     function mint(address to, uint256 id) external;
 
     function mint(
@@ -12,11 +17,11 @@ interface IAssetERC721Token {
 
     function burnFrom(address from, uint256 id) external;
 
-    function safeTransferFrom(
-        address from,
-        address to,
-        uint256 tokenId
-    ) external;
+    // function safeTransferFrom(
+    //     address from,
+    //     address to,
+    //     uint256 tokenId
+    // ) external;
 
     function exists(uint256 tokenId) external view returns (bool);
 }
