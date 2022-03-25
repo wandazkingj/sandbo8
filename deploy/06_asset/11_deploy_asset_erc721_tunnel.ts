@@ -47,7 +47,6 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
       'setFxChildTunnel',
       PolygonAssetERC721Tunnel.address
     );
-    // TODO: Add MINTER_ROLE on L1
   }
 };
 
