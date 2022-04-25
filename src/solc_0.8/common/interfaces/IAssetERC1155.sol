@@ -27,22 +27,12 @@ interface IAssetERC1155 {
         bytes calldata data
     ) external;
 
-    function mintBatch(
-        address to,
+    function mintMultiple(
+        address account,
         uint256[] calldata ids,
         uint256[] calldata amounts,
         bytes calldata data
     ) external;
-
-    function mintMultiple(
-        address creator,
-        uint40 packId,
-        bytes32 hash,
-        uint256[] calldata supplies,
-        bytes calldata rarityPack,
-        address owner,
-        bytes calldata data
-    ) external returns (uint256[] memory ids);
 
     // fails on non-NFT or nft who do not have collection (was a mistake)
     function collectionOf(uint256 id) external view returns (uint256);
