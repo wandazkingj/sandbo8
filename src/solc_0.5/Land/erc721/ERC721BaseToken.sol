@@ -2,6 +2,7 @@
 pragma solidity 0.5.9;
 
 import "../../contracts_common/Libraries/AddressUtils.sol";
+import "../../contracts_common/Interfaces/ERC721TokenReceiver.sol";
 import "../../contracts_common/Interfaces/ERC721Events.sol";
 import "../../contracts_common/BaseWithStorage/SuperOperators.sol";
 import "../../contracts_common/BaseWithStorage/MetaTransactionReceiver.sol";
@@ -392,7 +393,7 @@ contract ERC721BaseToken is ERC721Events, SuperOperators, MetaTransactionReceive
     function _checkOnERC721Received(address operator, address from, address to, uint256 tokenId, bytes memory _data)
         internal returns (bool)
     {
-        bytes4 retval = ERC721MandatoryTokenReceiver(to).onERC721Received(operator, from, tokenId, _data);
+        bytes4 retval = ERC721TokenReceiver(to).onERC721Received(operator, from, tokenId, _data);
         return (retval == _ERC721_RECEIVED);
     }
 
