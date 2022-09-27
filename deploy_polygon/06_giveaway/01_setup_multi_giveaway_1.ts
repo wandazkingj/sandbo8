@@ -6,31 +6,16 @@ import {skipUnlessTest} from '../../utils/network';
 const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   const {deployments, getNamedAccounts} = hre;
   const {read, execute} = deployments;
-  const {
-    deployer,
-    multiGiveawayAdmin,
-    ozdRelayer,
-    sandAdmin,
-  } = await getNamedAccounts();
+  const {deployer, multiGiveawayAdmin, ozdRelayer} = await getNamedAccounts();
 
   const DEFAULT_ADMIN_ROLE = await read(
     'PolygonMulti_Giveaway_1',
     'DEFAULT_ADMIN_ROLE'
   );
-  const MULTIGIVEAWAY_ROLE = await read(
-    'PolygonMulti_Giveaway_1',
-    'MULTIGIVEAWAY_ROLE'
-  );
-  const sandAdminIsDefaultAdmin = await read(
-    'PolygonMulti_Giveaway_1',
-    'hasRole',
-    DEFAULT_ADMIN_ROLE,
-    sandAdmin
-  );
   const multiGiveawayAdminIsAdmin = await read(
     'PolygonMulti_Giveaway_1',
     'hasRole',
-    MULTIGIVEAWAY_ROLE,
+    DEFAULT_ADMIN_ROLE,
     multiGiveawayAdmin
   );
   const ozdRelayerIsAdmin = await read(
@@ -45,16 +30,16 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
     DEFAULT_ADMIN_ROLE,
     deployer
   );
-  if (!sandAdminIsDefaultAdmin && deployerIsAdmin) {
+  if (!multiGiveawayAdminIsAdmin && deployerIsAdmin) {
     await execute(
       'PolygonMulti_Giveaway_1',
       {from: deployer, log: true},
       'grantRole',
       DEFAULT_ADMIN_ROLE,
-      sandAdmin
+      multiGiveawayAdmin
     );
   }
-  if (!ozdRelayerIsAdmin && (deployerIsAdmin || sandAdminIsDefaultAdmin)) {
+  if (!ozdRelayerIsAdmin && (deployerIsAdmin || multiGiveawayAdminIsAdmin)) {
     await execute(
       'PolygonMulti_Giveaway_1',
       {from: deployerIsAdmin ? deployer : multiGiveawayAdmin, log: true},
@@ -63,16 +48,6 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
       ozdRelayer
     );
   }
-  if (!multiGiveawayAdminIsAdmin) {
-    await execute(
-      'PolygonMulti_Giveaway_1',
-      {from: deployerIsAdmin ? deployer : multiGiveawayAdmin, log: true},
-      'grantRole',
-      MULTIGIVEAWAY_ROLE,
-      multiGiveawayAdmin
-    );
-  }
-
   if (deployerIsAdmin && hre.network.tags.mainnet) {
     await execute(
       'PolygonMulti_Giveaway_1',
@@ -82,6 +57,7 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
       deployer
     );
   }
+
   await CheckAndSetTrustedForwarder(
     hre,
     'PolygonMulti_Giveaway_1',
