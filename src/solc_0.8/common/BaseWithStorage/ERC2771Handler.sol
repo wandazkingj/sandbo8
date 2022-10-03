@@ -6,7 +6,7 @@ pragma solidity 0.8.2;
 /// based on: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v4.6.0/contracts/metatx/ERC2771Context.sol
 /// with an initializer for proxies and a mutable forwarder
 
-contract ERC2771Handler {
+abstract contract ERC2771Handler {
     address internal _trustedForwarder;
 
     function __ERC2771Handler_initialize(address forwarder) internal {
