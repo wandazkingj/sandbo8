@@ -44,7 +44,7 @@ contract ERC20RewardPool is
     event TrustedForwarderSet(address indexed trustedForwarder);
     event ContributionRulesSet(address indexed contractAddress);
     event RewardCalculatorSet(address indexed contractAddress, bool restartRewards_);
-    event FundsRecovered(address indexed receiver);
+    event FundsRecovered(address indexed receiver, uint256 recoverAmount);
     event Staked(address indexed account, uint256 stakeAmount);
     event Withdrawn(address indexed account, uint256 stakeAmount);
     event Exit(address indexed account);
@@ -169,14 +169,14 @@ contract ERC20RewardPool is
         uint256 recoverAmount;
 
         if (rewardToken == _stakeToken) {
-            recoverAmount = _stakeToken.balanceOf(address(this)) - _totalSupply;
+            recoverAmount = rewardToken.balanceOf(address(this)) - _totalSupply;
         } else {
             recoverAmount = rewardToken.balanceOf(address(this));
         }
 
         rewardToken.safeTransfer(receiver, recoverAmount);
 
-        emit FundsRecovered(receiver);
+        emit FundsRecovered(receiver, recoverAmount);
     }
 
     /// @notice return the total supply of staked tokens
@@ -206,7 +206,7 @@ contract ERC20RewardPool is
         if (address(rewardToken) != address(_stakeToken)) {
             return rewardToken.balanceOf(address(this));
         }
-        return _stakeToken.balanceOf(address(this)) - _totalSupply;
+        return rewardToken.balanceOf(address(this)) - _totalSupply;
     }
 
     /// @notice return the sum of the values returned by the contribution calculator
