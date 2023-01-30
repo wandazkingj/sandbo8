@@ -3,18 +3,13 @@ import {ethers} from 'hardhat';
 
 import {waitFor} from '../../../utils';
 
-import {
-  raffleSignWallet,
-  setupRaffle,
-  zeroAddress,
-  assert,
-} from './Rabbids.fixtures';
+import {raffleSignWallet, setupRaffle, assert} from './Rabbids.fixtures';
 
 // eslint-disable-next-line mocha/no-skipped-tests
 describe('Rabbids', function () {
   it('should be able to mint with valid signature', async function () {
     const {
-      rafflePlayboyPartyPeopleContract,
+      raffleRabbidsContract,
       transferSand,
       setupWave,
       getNamedAccounts,
@@ -23,27 +18,19 @@ describe('Rabbids', function () {
     } = await setupRaffle();
     const {deployer} = await getNamedAccounts();
     await transferSand(deployer, '1000');
-    await setupWave(
-      rafflePlayboyPartyPeopleContract,
-      0,
-      20,
-      5,
-      '10',
-      zeroAddress,
-      0
-    );
+    await setupWave(raffleRabbidsContract, 20, 5, '10');
     await mint(
       raffleSignWallet,
       deployer,
       0,
-      rafflePlayboyPartyPeopleContract.address,
+      raffleRabbidsContract.address,
       hre.network.config.chainId || 31337,
       '10',
       1
     );
 
-    const transferEvents = await rafflePlayboyPartyPeopleContract.queryFilter(
-      rafflePlayboyPartyPeopleContract.filters.Transfer()
+    const transferEvents = await raffleRabbidsContract.queryFilter(
+      raffleRabbidsContract.filters.Transfer()
     );
 
     assert.equal(transferEvents.length, 1);
@@ -52,7 +39,7 @@ describe('Rabbids', function () {
   // eslint-disable-next-line mocha/no-skipped-tests
   it('should be able to mint 2_066 different tokens', async function () {
     const {
-      rafflePlayboyPartyPeopleContract,
+      raffleRabbidsContract,
       transferSand,
       setupWave,
       getNamedAccounts,
@@ -61,15 +48,7 @@ describe('Rabbids', function () {
     } = await setupRaffle();
     const {deployer} = await getNamedAccounts();
     await transferSand(deployer, '20000');
-    await setupWave(
-      rafflePlayboyPartyPeopleContract,
-      0,
-      2_066,
-      2_066,
-      '1',
-      zeroAddress,
-      0
-    );
+    await setupWave(raffleRabbidsContract, 2_066, 2_066, '1');
     const tokens = [];
     for (let i = 0; i < 2_066; i++) {
       if (i % 10 === 0) console.log('minting token', i);
@@ -77,13 +56,13 @@ describe('Rabbids', function () {
         raffleSignWallet,
         deployer,
         i,
-        rafflePlayboyPartyPeopleContract.address,
+        raffleRabbidsContract.address,
         hre.network.config.chainId || 31337,
         '1',
         1
       );
-      const transferEvents = await rafflePlayboyPartyPeopleContract.queryFilter(
-        rafflePlayboyPartyPeopleContract.filters.Transfer(),
+      const transferEvents = await raffleRabbidsContract.queryFilter(
+        raffleRabbidsContract.filters.Transfer(),
         receipt.blockNumber
       );
       assert.equal(transferEvents.length, 1);
@@ -100,7 +79,7 @@ describe('Rabbids', function () {
   // eslint-disable-next-line mocha/no-skipped-tests
   it('should be able to mint 2_066 different tokens in 3 waves', async function () {
     const {
-      rafflePlayboyPartyPeopleContract,
+      raffleRabbidsContract,
       transferSand,
       setupWave,
       getNamedAccounts,
@@ -109,19 +88,11 @@ describe('Rabbids', function () {
     } = await setupRaffle();
     const {deployer} = await getNamedAccounts();
     await transferSand(deployer, '2066');
-    const waves = [16, 50, 2000];
+    const waves = [33, 33, 2000];
     const tokens = [];
     let signatureId = 0;
     for (const amount of waves) {
-      await setupWave(
-        rafflePlayboyPartyPeopleContract,
-        0,
-        amount,
-        amount,
-        '1',
-        zeroAddress,
-        0
-      );
+      await setupWave(raffleRabbidsContract, amount, amount, '1');
       for (let i = 0; i < amount; i++) {
         if (signatureId % 10 === 0) console.log('minting token', i);
         signatureId++;
@@ -129,13 +100,13 @@ describe('Rabbids', function () {
           raffleSignWallet,
           deployer,
           signatureId,
-          rafflePlayboyPartyPeopleContract.address,
+          raffleRabbidsContract.address,
           hre.network.config.chainId || 31337,
           '1',
           1
         );
-        const transferEvents = await rafflePlayboyPartyPeopleContract.queryFilter(
-          rafflePlayboyPartyPeopleContract.filters.Transfer(),
+        const transferEvents = await raffleRabbidsContract.queryFilter(
+          raffleRabbidsContract.filters.Transfer(),
           receipt.blockNumber
         );
         assert.equal(transferEvents.length, 1);
@@ -148,13 +119,13 @@ describe('Rabbids', function () {
         }
       }
     }
-    assert.equal(tokens.length, 2_066);
+    assert.equal(tokens.length, 2066);
   });
 
   // eslint-disable-next-line mocha/no-skipped-tests
   it.skip('should be able to mint 2_066 different tokens in 3 waves in 3 txs', async function () {
     const {
-      rafflePlayboyPartyPeopleContract,
+      raffleRabbidsContract,
       transferSand,
       setupWave,
       getNamedAccounts,
@@ -167,27 +138,19 @@ describe('Rabbids', function () {
     const tokens = [];
     let signatureId = 0;
     for (const amount of waves) {
-      await setupWave(
-        rafflePlayboyPartyPeopleContract,
-        0,
-        amount,
-        amount,
-        '1',
-        zeroAddress,
-        0
-      );
+      await setupWave(raffleRabbidsContract, amount, amount, '1');
       signatureId++;
       const receipt = await mint(
         raffleSignWallet,
         deployer,
         signatureId,
-        rafflePlayboyPartyPeopleContract.address,
+        raffleRabbidsContract.address,
         hre.network.config.chainId || 31337,
         amount,
         amount
       );
-      const transferEvents = await rafflePlayboyPartyPeopleContract.queryFilter(
-        rafflePlayboyPartyPeopleContract.filters.Transfer(),
+      const transferEvents = await raffleRabbidsContract.queryFilter(
+        raffleRabbidsContract.filters.Transfer(),
         receipt.blockNumber
       );
       assert.equal(transferEvents.length, amount);
@@ -202,12 +165,12 @@ describe('Rabbids', function () {
         }
       }
     }
-    assert.equal(tokens.length, 2_066);
+    assert.equal(tokens.length, 2066);
   });
 
   it('should be able to personalize with valid signature', async function () {
     const {
-      rafflePlayboyPartyPeopleContract,
+      raffleRabbidsContract,
       transferSand,
       setupWave,
       getNamedAccounts,
@@ -219,28 +182,20 @@ describe('Rabbids', function () {
     const {deployer} = await getNamedAccounts();
 
     await transferSand(deployer, '1000');
-    await setupWave(
-      rafflePlayboyPartyPeopleContract,
-      0,
-      20,
-      5,
-      '10',
-      zeroAddress,
-      0
-    );
+    await setupWave(raffleRabbidsContract, 20, 5, '10');
 
     await mint(
       raffleSignWallet,
       deployer,
       0,
-      rafflePlayboyPartyPeopleContract.address,
+      raffleRabbidsContract.address,
       hre.network.config.chainId || 31337,
       '10',
       1
     );
 
-    const transferEvents = await rafflePlayboyPartyPeopleContract.queryFilter(
-      rafflePlayboyPartyPeopleContract.filters.Transfer()
+    const transferEvents = await raffleRabbidsContract.queryFilter(
+      raffleRabbidsContract.filters.Transfer()
     );
 
     assert.equal(transferEvents.length, 1);
@@ -259,8 +214,8 @@ describe('Rabbids', function () {
       personalizationMask
     );
 
-    const personalizeEvents = await rafflePlayboyPartyPeopleContract.queryFilter(
-      rafflePlayboyPartyPeopleContract.filters.Personalized()
+    const personalizeEvents = await raffleRabbidsContract.queryFilter(
+      raffleRabbidsContract.filters.Personalized()
     );
 
     assert.equal(personalizeEvents.length, 1);
@@ -270,7 +225,7 @@ describe('Rabbids', function () {
       personalizationMask
     );
 
-    const personalizationOf = await rafflePlayboyPartyPeopleContract.personalizationOf(
+    const personalizationOf = await raffleRabbidsContract.personalizationOf(
       tokenId
     );
 
@@ -279,7 +234,7 @@ describe('Rabbids', function () {
 
   it('should not be able to personalize with invalid signature', async function () {
     const {
-      rafflePlayboyPartyPeopleContract,
+      raffleRabbidsContract,
       transferSand,
       setupWave,
       getNamedAccounts,
@@ -291,28 +246,20 @@ describe('Rabbids', function () {
     const {deployer} = await getNamedAccounts();
 
     await transferSand(deployer, '1000');
-    await setupWave(
-      rafflePlayboyPartyPeopleContract,
-      0,
-      20,
-      5,
-      '10',
-      zeroAddress,
-      0
-    );
+    await setupWave(raffleRabbidsContract, 20, 5, '10');
 
     await mint(
       raffleSignWallet,
       deployer,
       0,
-      rafflePlayboyPartyPeopleContract.address,
+      raffleRabbidsContract.address,
       hre.network.config.chainId || 31337,
       '10',
       1
     );
 
-    const transferEvents = await rafflePlayboyPartyPeopleContract.queryFilter(
-      rafflePlayboyPartyPeopleContract.filters.Transfer()
+    const transferEvents = await raffleRabbidsContract.queryFilter(
+      raffleRabbidsContract.filters.Transfer()
     );
 
     assert.equal(transferEvents.length, 1);
@@ -336,7 +283,7 @@ describe('Rabbids', function () {
 
   it('should be able to differentiate a personalized asset', async function () {
     const {
-      rafflePlayboyPartyPeopleContract,
+      raffleRabbidsContract,
       transferSand,
       setupWave,
       getNamedAccounts,
@@ -349,28 +296,20 @@ describe('Rabbids', function () {
 
     await transferSand(deployer, '1000');
 
-    await setupWave(
-      rafflePlayboyPartyPeopleContract,
-      0,
-      20,
-      5,
-      '10',
-      zeroAddress,
-      0
-    );
+    await setupWave(raffleRabbidsContract, 20, 5, '10');
 
     const receipt1 = await mint(
       raffleSignWallet,
       deployer,
       0,
-      rafflePlayboyPartyPeopleContract.address,
+      raffleRabbidsContract.address,
       hre.network.config.chainId || 31337,
       '10',
       1
     );
 
-    const transferEvents1 = await rafflePlayboyPartyPeopleContract.queryFilter(
-      rafflePlayboyPartyPeopleContract.filters.Transfer(),
+    const transferEvents1 = await raffleRabbidsContract.queryFilter(
+      raffleRabbidsContract.filters.Transfer(),
       receipt1.blockNumber
     );
     assert.equal(transferEvents1.length, 1);
@@ -379,14 +318,14 @@ describe('Rabbids', function () {
       raffleSignWallet,
       deployer,
       1,
-      rafflePlayboyPartyPeopleContract.address,
+      raffleRabbidsContract.address,
       hre.network.config.chainId || 31337,
       '10',
       1
     );
 
-    const transferEvents2 = await rafflePlayboyPartyPeopleContract.queryFilter(
-      rafflePlayboyPartyPeopleContract.filters.Transfer(),
+    const transferEvents2 = await raffleRabbidsContract.queryFilter(
+      raffleRabbidsContract.filters.Transfer(),
       receipt2.blockNumber
     );
     assert.equal(transferEvents2.length, 1);
@@ -403,12 +342,12 @@ describe('Rabbids', function () {
       personalizationMask
     );
 
-    const allPersonalizeEvents = await rafflePlayboyPartyPeopleContract.queryFilter(
-      rafflePlayboyPartyPeopleContract.filters.Personalized()
+    const allPersonalizeEvents = await raffleRabbidsContract.queryFilter(
+      raffleRabbidsContract.filters.Personalized()
     );
 
-    const personalizeEvents2 = await rafflePlayboyPartyPeopleContract.queryFilter(
-      rafflePlayboyPartyPeopleContract.filters.Personalized(),
+    const personalizeEvents2 = await raffleRabbidsContract.queryFilter(
+      raffleRabbidsContract.filters.Personalized(),
       personalizeReceipt2.blockNumber
     );
 
@@ -422,7 +361,7 @@ describe('Rabbids', function () {
 
   it('should not be able to personalize twice with the same signature', async function () {
     const {
-      rafflePlayboyPartyPeopleContract,
+      raffleRabbidsContract,
       transferSand,
       setupWave,
       getNamedAccounts,
@@ -434,28 +373,20 @@ describe('Rabbids', function () {
     const {deployer} = await getNamedAccounts();
 
     await transferSand(deployer, '1000');
-    await setupWave(
-      rafflePlayboyPartyPeopleContract,
-      0,
-      20,
-      5,
-      '10',
-      zeroAddress,
-      0
-    );
+    await setupWave(raffleRabbidsContract, 20, 5, '10');
 
     await mint(
       raffleSignWallet,
       deployer,
       0,
-      rafflePlayboyPartyPeopleContract.address,
+      raffleRabbidsContract.address,
       hre.network.config.chainId || 31337,
       '10',
       1
     );
 
-    const transferEvents = await rafflePlayboyPartyPeopleContract.queryFilter(
-      rafflePlayboyPartyPeopleContract.filters.Transfer()
+    const transferEvents = await raffleRabbidsContract.queryFilter(
+      raffleRabbidsContract.filters.Transfer()
     );
 
     assert.equal(transferEvents.length, 1);
@@ -469,13 +400,13 @@ describe('Rabbids', function () {
       raffleSignWallet,
       deployer,
       1,
-      rafflePlayboyPartyPeopleContract.address,
+      raffleRabbidsContract.address,
       hre.network.config.chainId || 31337,
       tokenId,
       personalizationMask
     );
 
-    const contract = rafflePlayboyPartyPeopleContract.connect(
+    const contract = raffleRabbidsContract.connect(
       ethers.provider.getSigner(deployer)
     );
 
