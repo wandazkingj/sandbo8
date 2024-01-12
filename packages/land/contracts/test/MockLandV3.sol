@@ -1,6 +1,6 @@
+// SPDX-License-Identifier: MIT
 pragma solidity 0.5.9;
 
-import {IOperatorFilterRegistry} from "../mainnet/IOperatorFilterRegistry.sol";
 import {LandV3} from "../LandV3.sol";
 
 contract MockLandV3 is LandV3 {
