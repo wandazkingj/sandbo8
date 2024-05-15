@@ -8,7 +8,8 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   const {deployer, assetAdmin} = await getNamedAccounts();
   await deploy('AuthSuperValidator', {
     from: deployer,
-    contract: 'AuthSuperValidator',
+    contract:
+      '@sandbox-smart-contracts/asset@1.1.0/contracts/AuthSuperValidator.sol:AuthSuperValidator',
     args: [assetAdmin],
     log: true,
   });
