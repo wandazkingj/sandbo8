@@ -7,8 +7,8 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
 
   const {deployer, upgradeAdmin} = await getNamedAccounts();
 
-  const OperatorFilterLandSubscription = await deploy(
-    'OperatorFilterLandSubscription',
+  const OperatorFilterSubscription = await deploy(
+    'OperatorFilterSubscription',
     {
       from: deployer,
       contract:
@@ -28,14 +28,14 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   );
 
   const defaultSubscription = await deployments.read(
-    'OperatorFilterLandSubscription',
+    'OperatorFilterSubscription',
     'DEFAULT_SUBSCRIPTION'
   );
   await deployments.execute(
     'OperatorFilterRegistry',
     {from: deployer},
     'registerAndCopyEntries',
-    OperatorFilterLandSubscription.address,
+    OperatorFilterSubscription.address,
     defaultSubscription
   );
 };
